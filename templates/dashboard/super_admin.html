@@ -9,12 +9,22 @@
         background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 45%, #312e81 80%, #4338ca 100%);
         border-radius: 20px;
         color: #ffffff;
-        padding: 2.2rem 2.2rem;
+        padding: 1.75rem 2rem;
         position: relative;
         overflow: hidden;
         box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
         border: 1px solid rgba(255, 255, 255, 0.12);
-        margin-bottom: 1.75rem;
+        margin-bottom: 1.5rem;
+        max-width: 100%;
+    }
+    @media (max-width: 767.98px) {
+        .sa-hero-card {
+            padding: 1.25rem 1.15rem;
+            border-radius: 16px;
+        }
+        .sa-hero-card h2 {
+            font-size: 1.35rem !important;
+        }
     }
     .sa-hero-card::before {
         content: "";
@@ -69,7 +79,7 @@
     .sa-stat-card {
         background: #ffffff;
         border-radius: 18px;
-        padding: 1.5rem 1.4rem;
+        padding: 1.25rem 1.2rem;
         border: 1px solid #e2e8f0;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
         transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
@@ -79,6 +89,7 @@
         flex-direction: column;
         justify-content: space-between;
         height: 100%;
+        min-width: 0;
     }
     .sa-stat-card:hover {
         transform: translateY(-4px);
@@ -99,13 +110,13 @@
     .sa-stat-card.c-cyan::before { background: linear-gradient(90deg, #06b6d4, #38bdf8); }
 
     .sa-icon-circle {
-        width: 54px;
-        height: 54px;
-        border-radius: 14px;
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.4rem;
+        font-size: 1.25rem;
         color: #ffffff;
         box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
         flex-shrink: 0;
@@ -159,8 +170,8 @@
 
     <!-- 1. Top Super Admin Platform Hero Header -->
     <div class="sa-hero-card">
-        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4 position-relative" style="z-index: 2;">
-            <div>
+        <div class="d-flex flex-column flex-xl-row align-items-xl-center justify-content-between gap-3 gap-xl-4 position-relative" style="z-index: 2;">
+            <div style="min-width: 0; flex: 1 1 auto;">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <span class="sa-badge-pill">
                         <i class="fa-solid fa-crown text-warning"></i> Platform Owner Console
@@ -172,25 +183,25 @@
                         <i class="fa-solid fa-server text-info"></i> Render Cloud PaaS
                     </span>
                 </div>
-                <h2 class="fw-black mb-1 text-white tracking-tight" style="font-weight: 800; font-size: 1.85rem;">
+                <h2 class="fw-black mb-1 text-white tracking-tight" style="font-weight: 800; font-size: 1.75rem;">
                     Multi-School SaaS Master Control
                 </h2>
-                <p class="text-white-50 m-0" style="max-width: 650px; font-size: 0.95rem;">
+                <p class="text-white-50 m-0" style="max-width: 650px; font-size: 0.92rem;">
                     Centralized platform administration. Register and onboard school branches, manage tenant subscriptions, oversee administrator accounts, and configure global platform settings.
                 </p>
             </div>
 
             <!-- Header Quick Action Buttons -->
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <a href="{% url 'school_create' %}" class="btn btn-warning fw-bold px-3 py-2 shadow-sm rounded-pill text-dark d-inline-flex align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+                <a href="{% url 'school_create' %}" class="btn btn-warning btn-sm fw-bold px-3 py-2 shadow-sm rounded-pill text-dark d-inline-flex align-items-center gap-2">
                     <i class="fa-solid fa-plus-circle fs-6"></i>
                     <span>Register New School</span>
                 </a>
-                <a href="/admin/" target="_blank" class="btn btn-outline-light px-3 py-2 rounded-pill d-inline-flex align-items-center gap-2" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25);">
+                <a href="/admin/" target="_blank" class="btn btn-outline-light btn-sm px-3 py-2 rounded-pill d-inline-flex align-items-center gap-2" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25);">
                     <i class="fa-solid fa-shield-halved"></i>
                     <span>Django Admin</span>
                 </a>
-                <a href="{% url 'download_app' %}" class="btn btn-outline-light px-3 py-2 rounded-pill d-inline-flex align-items-center gap-2" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25);">
+                <a href="{% url 'download_app' %}" class="btn btn-outline-light btn-sm px-3 py-2 rounded-pill d-inline-flex align-items-center gap-2" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25);">
                     <i class="fa-solid fa-mobile-screen-button text-success"></i>
                     <span>Mobile App APK</span>
                 </a>
@@ -278,14 +289,14 @@
         <!-- SaaS Onboarding & Multi-Tenant Info (7 cols) -->
         <div class="col-12 col-lg-7">
             <div class="card card-custom p-3 p-md-4 h-100 shadow-sm border">
-                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-                    <div>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+                    <div style="min-width: 0; flex: 1 1 auto;">
                         <h5 class="fw-bold mb-0 text-dark">
                             <i class="fa-solid fa-network-wired text-primary me-2"></i> Multi-Tenant SaaS Infrastructure
                         </h5>
                         <small class="text-muted">High-security tenant isolation with dedicated data partitioning</small>
                     </div>
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 flex-shrink-0">
                         SaaS v2.4.0
                     </span>
                 </div>
@@ -419,7 +430,7 @@
 
             <!-- Interactive Search & Status Filters -->
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <div class="input-group input-group-sm" style="max-width: 260px;">
+                <div class="input-group input-group-sm" style="width: 100%; max-width: 260px;">
                     <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
                     <input type="text" id="schoolSearchInput" class="form-control border-start-0" placeholder="Search school, code, city..." onkeyup="filterSchoolsTable()">
                 </div>

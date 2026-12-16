@@ -12,7 +12,7 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Custom Responsive Styles -->
-    <link href="{% static 'css/custom.css' %}" rel="stylesheet">
+    <link href="{% static 'css/custom.css' %}?v=20261216" rel="stylesheet">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Flatpickr Datepicker -->
@@ -195,7 +195,7 @@
             </div>
 
             <!-- Global Central Search -->
-            <div class="global-search-wrapper d-none d-md-block">
+            <div class="global-search-wrapper d-none d-lg-block">
                 <i class="fa-solid fa-magnifying-glass global-search-icon"></i>
                 <input type="text" class="form-control global-search-input" placeholder="Search students, teachers, fees..." id="globalSearchInput">
             </div>
@@ -222,9 +222,9 @@
                             {{ user.username|first|upper }}
                         </div>
                     {% endif %}
-                    <div class="d-none d-sm-block text-start pe-1">
-                        <div class="fw-bold fs-7 text-dark line-clamp-1" style="font-size: 0.85rem; line-height: 1.1;">{{ user.get_full_name|default:user.username }}</div>
-                        <small class="text-muted" style="font-size: 0.72rem;">{{ user.get_role_display }}</small>
+                    <div class="d-none d-sm-block text-start pe-1" style="max-width: 130px; min-width: 0;">
+                        <div class="fw-bold fs-7 text-dark text-truncate" style="font-size: 0.85rem; line-height: 1.1;">{{ user.get_full_name|default:user.username }}</div>
+                        <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;">{{ user.get_role_display }}</small>
                     </div>
                     <i class="fa-solid fa-chevron-down text-muted d-none d-sm-inline-block" style="font-size: 0.7rem;"></i>
                 </a>

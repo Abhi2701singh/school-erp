@@ -48,17 +48,19 @@
 }
 
 html {
-    max-width: 100vw;
+    max-width: 100%;
     overflow-x: hidden;
+    overflow-x: clip;
 }
 
 body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background-color: var(--bg-body);
     color: #1e293b;
-    max-width: 100vw;
+    max-width: 100%;
     width: 100%;
-    overflow-x: hidden !important;
+    overflow-x: hidden;
+    overflow-x: clip;
     position: relative;
     -webkit-font-smoothing: antialiased;
 }
@@ -173,9 +175,10 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    max-width: 100vw;
-    width: 100%;
-    overflow-x: hidden !important;
+    width: calc(100% - var(--sidebar-width));
+    max-width: calc(100vw - var(--sidebar-width));
+    overflow-x: hidden;
+    overflow-x: clip;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -184,23 +187,24 @@ body {
     background-color: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(16px);
     border-bottom: 1px solid #e2e8f0;
-    padding: 0 1.75rem;
+    padding: 0 1.5rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.75rem;
     position: sticky;
     top: 0;
     z-index: 1020;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
-    max-width: 100vw;
+    max-width: 100%;
     width: 100%;
     box-sizing: border-box;
 }
 
 .content-container {
-    padding: 1.75rem;
+    padding: 1.5rem;
     flex-grow: 1;
-    max-width: 100vw;
+    max-width: 100%;
     width: 100%;
     box-sizing: border-box;
 }
@@ -250,7 +254,10 @@ body {
 /* Global Search */
 .global-search-wrapper {
     position: relative;
-    width: 300px;
+    width: 100%;
+    max-width: 260px;
+    flex: 0 1 260px;
+    min-width: 140px;
 }
 .global-search-icon {
     position: absolute;
@@ -261,6 +268,7 @@ body {
     font-size: 0.9rem;
 }
 .global-search-input {
+    width: 100%;
     padding-left: 38px !important;
     border-radius: 9999px !important;
     background: #f1f5f9 !important;
@@ -272,7 +280,6 @@ body {
     background: #ffffff !important;
     border-color: #6366f1 !important;
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18) !important;
-    width: 340px;
 }
 
 /* User Profile Badge & Navbar Actions */
@@ -564,9 +571,49 @@ body {
 }
 
 /* ==========================================================================
-   8. Mobile-First Comprehensive Responsive Rules
+   8. Multi-Device Comprehensive Responsive Rules (Laptop, Tablet, Mobile)
    ========================================================================== */
 
+.card-custom,
+.stat-card-modern,
+.sa-stat-card,
+.sa-table-card {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.chart-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+/* Compact Laptops & Landscape Tablets (992px - 1199px) */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    :root {
+        --sidebar-width: 240px;
+    }
+    #top-navbar {
+        padding: 0 1rem;
+    }
+    .content-container {
+        padding: 1.25rem;
+    }
+    .tenant-badge {
+        max-width: 190px;
+        font-size: 0.8rem;
+        padding: 0.35rem 0.75rem;
+    }
+    .global-search-wrapper {
+        max-width: 190px;
+        flex: 0 1 190px;
+    }
+}
+
+/* Tablets & Small Screens (<= 991.98px) */
 @media (max-width: 991.98px) {
     #sidebar {
         transform: translateX(-100%);
@@ -577,24 +624,28 @@ body {
     #main-wrapper {
         margin-left: 0 !important;
         width: 100% !important;
-        max-width: 100vw !important;
+        max-width: 100% !important;
     }
     .content-container {
-        padding: 1rem 0.75rem !important;
-        max-width: 100vw !important;
+        padding: 1.15rem 1rem !important;
+        max-width: 100% !important;
     }
     #top-navbar {
         padding: 0 1rem !important;
-        max-width: 100vw !important;
+        max-width: 100% !important;
     }
     .tenant-badge {
-        max-width: 160px;
-        font-size: 0.78rem;
-        padding: 0.35rem 0.65rem;
+        max-width: 220px;
+        font-size: 0.8rem;
+        padding: 0.35rem 0.75rem;
     }
 }
 
+/* Portrait Tablets & Large Phones (<= 767.98px) */
 @media (max-width: 767.98px) {
+    .content-container {
+        padding: 1rem 0.75rem !important;
+    }
     .card-custom {
         padding: 1rem !important;
         border-radius: 14px !important;
@@ -652,22 +703,23 @@ body {
     }
 }
 
+/* Mobile Phones (<= 576px) */
 @media (max-width: 576px) {
     #top-navbar {
         height: 60px !important;
-        padding: 0 0.5rem !important;
+        padding: 0 0.65rem !important;
         gap: 6px !important;
-        max-width: 100vw !important;
+        max-width: 100% !important;
     }
     .tenant-badge {
-        max-width: 115px !important;
-        font-size: 0.72rem !important;
-        padding: 0.25rem 0.45rem !important;
+        max-width: 135px !important;
+        font-size: 0.74rem !important;
+        padding: 0.25rem 0.5rem !important;
         gap: 4px !important;
     }
     .content-container {
-        padding: 0.75rem 0.5rem !important;
-        max-width: 100vw !important;
+        padding: 0.75rem 0.6rem !important;
+        max-width: 100% !important;
     }
     .card-custom {
         padding: 0.85rem !important;
@@ -702,6 +754,14 @@ body {
     .nav-pills .nav-link {
         font-size: 0.78rem !important;
         padding: 0.35rem 0.65rem !important;
+    }
+}
+
+/* Compact Smartphones (<= 390px) */
+@media (max-width: 390px) {
+    .tenant-badge {
+        max-width: 105px !important;
+        font-size: 0.7rem !important;
     }
 }
 
