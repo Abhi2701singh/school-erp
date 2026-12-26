@@ -54,6 +54,7 @@
                     <th>Absent</th>
                     <th>Leaves</th>
                     <th>Attendance %</th>
+                    <th class="text-end no-print">Day-Wise</th>
                 </tr>
             </thead>
             <tbody>
@@ -70,6 +71,11 @@
                         <span class="badge {% if item.pct >= 75 %}bg-success{% else %}bg-danger{% endif %} fs-6">
                             {{ item.pct }}%
                         </span>
+                    </td>
+                    <td class="text-end no-print">
+                        <a href="{% url 'my_attendance' %}?student_id={{ item.student.id }}&month={{ month }}&year={{ year }}" class="btn btn-sm btn-outline-primary rounded-pill px-2 text-nowrap">
+                            <i class="fa-solid fa-calendar-days me-1"></i> Calendar
+                        </a>
                     </td>
                 </tr>
                 {% endfor %}

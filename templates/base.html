@@ -119,6 +119,7 @@
 
             {% if user.role == 'STUDENT' or user.role == 'PARENT' or user.is_student_user or user.is_parent_user or not user.is_school_admin and not user.is_teacher_user and not user.is_super_admin %}
                 <div class="nav-section-title">Student Portal</div>
+                <li><a href="{% url 'my_attendance' %}" class="{% if request.resolver_match.url_name == 'my_attendance' %}active{% endif %}"><i class="fa-solid fa-calendar-check text-success"></i> My Attendance</a></li>
                 <li><a href="{% url 'homework_list' %}" class="{% if request.resolver_match.url_name == 'homework_list' %}active{% endif %}"><i class="fa-solid fa-book-bookmark"></i> Homework & Tasks</a></li>
                 <li><a href="{% url 'timetable' %}" class="{% if request.resolver_match.url_name == 'timetable' %}active{% endif %}"><i class="fa-solid fa-clock"></i> Class Timetable</a></li>
                 <li><a href="{% url 'study_material_list' %}" class="{% if request.resolver_match.url_name == 'study_material_list' %}active{% endif %}"><i class="fa-solid fa-file-pdf"></i> Study Materials</a></li>
@@ -341,6 +342,10 @@
                 <i class="fa-solid fa-house"></i>
                 <span>Home</span>
             </a>
+            <a href="{% url 'my_attendance' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'my_attendance' %}active{% endif %}">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Attend.</span>
+            </a>
             <a href="{% url 'homework_list' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'homework_list' %}active{% endif %}">
                 <i class="fa-solid fa-book-bookmark"></i>
                 <span>Homework</span>
@@ -354,10 +359,12 @@
                 <span>Fees</span>
             </a>
         {% endif %}
+        {% if user.is_super_admin or user.is_school_admin or user.role == 'ACCOUNTANT' or user.is_teacher_user or user.role == 'TEACHER' %}
         <button type="button" id="mobileBottomMenuBtn" class="mobile-nav-item" aria-label="Open full menu">
             <i class="fa-solid fa-bars"></i>
             <span>Menu</span>
         </button>
+        {% endif %}
     </nav>
 
     <!-- Bootstrap JS Bundle -->

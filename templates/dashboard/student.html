@@ -18,18 +18,20 @@
 
 <!-- Stat Cards Row (Academics & Daily Essentials First, Fees Last) -->
 <div class="row g-2 g-sm-3 g-md-4 mb-4">
-    <!-- 1. Attendance Rate -->
+    <!-- 1. Attendance Rate (Links to Full Day-Wise Calendar) -->
     <div class="col-6 col-lg-3">
-        <div class="stat-card-modern">
-            <div class="stat-icon-modern stat-icon-green">
-                <i class="fa-solid fa-clipboard-user"></i>
+        <a href="{% url 'my_attendance' %}" class="text-decoration-none">
+            <div class="stat-card-modern">
+                <div class="stat-icon-modern stat-icon-green">
+                    <i class="fa-solid fa-clipboard-user"></i>
+                </div>
+                <div class="flex-grow-1" style="min-width: 0;">
+                    <div class="stat-number">{{ att_pct }}%</div>
+                    <div class="stat-label text-truncate">Attendance</div>
+                    <span class="trend-badge trend-up"><i class="fa-solid fa-calendar-days"></i> Day-Wise</span>
+                </div>
             </div>
-            <div class="flex-grow-1" style="min-width: 0;">
-                <div class="stat-number">{{ att_pct }}%</div>
-                <div class="stat-label text-truncate">Attendance</div>
-                <span class="trend-badge trend-up"><i class="fa-solid fa-check"></i> Good</span>
-            </div>
-        </div>
+        </a>
     </div>
 
     <!-- 2. Homework & Assignments -->
@@ -83,6 +85,60 @@
             </div>
         </a>
     </div>
+</div>
+
+<!-- Day-Wise Attendance Tracker Card (Priority Visual Strip) -->
+<div class="card card-custom p-3 p-sm-4 mb-4 border-top border-4 border-success">
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+        <div>
+            <h5 class="fw-bold m-0 text-dark">
+                <i class="fa-solid fa-calendar-check text-success me-2"></i> Day-Wise Attendance Tracker
+            </h5>
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-1 small">
+                <span class="badge bg-success-subtle text-success border border-success-subtle">Present: {{ att_present }}</span>
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Absent: {{ att_absent }}</span>
+                {% if att_late_leave > 0 %}
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Late/Leave: {{ att_late_leave }}</span>
+                {% endif %}
+                <span class="text-muted">({{ att_total }} Total Marked Days)</span>
+            </div>
+        </div>
+        <div>
+            <a href="{% url 'my_attendance' %}" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold shadow-xs">
+                <i class="fa-solid fa-calendar-days me-1"></i> Full Monthly Calendar
+            </a>
+        </div>
+    </div>
+
+    {% if recent_attendances %}
+        <div class="d-flex flex-wrap gap-2">
+            {% for att in recent_attendances %}
+                <a href="{% url 'my_attendance' %}?month={{ att.date.month }}&year={{ att.date.year }}"
+                   class="text-decoration-none d-flex flex-column align-items-center justify-content-center p-2 rounded-3 border shadow-xs"
+                   style="min-width: 72px; {% if att.status == 'P' %}background: #ecfdf5; border-color: #6ee7b7 !important;{% elif att.status == 'A' %}background: #fef2f2; border-color: #fca5a5 !important;{% elif att.status == 'L' %}background: #fffbeb; border-color: #fcd34d !important;{% else %}background: #eef2ff; border-color: #a5b4fc !important;{% endif %}"
+                   title="{{ att.date|date:'l, d M Y' }} - {{ att.get_status_display }}{% if att.remarks %} ({{ att.remarks }}){% endif %}">
+                    <span class="text-muted fw-semibold" style="font-size: 0.68rem;">{{ att.date|date:"D" }}</span>
+                    <span class="fw-bold text-dark" style="font-size: 0.86rem;">{{ att.date|date:"d M" }}</span>
+                    {% if att.status == 'P' %}
+                        <span class="badge bg-success rounded-pill mt-1" style="font-size: 0.65rem;"><i class="fa-solid fa-check me-1"></i>Present</span>
+                    {% elif att.status == 'A' %}
+                        <span class="badge bg-danger rounded-pill mt-1" style="font-size: 0.65rem;"><i class="fa-solid fa-xmark me-1"></i>Absent</span>
+                    {% elif att.status == 'L' %}
+                        <span class="badge bg-warning text-dark rounded-pill mt-1" style="font-size: 0.65rem;">Late</span>
+                    {% elif att.status == 'LE' %}
+                        <span class="badge rounded-pill mt-1" style="background:#4f46e5; font-size: 0.65rem;">Leave</span>
+                    {% else %}
+                        <span class="badge bg-info text-dark rounded-pill mt-1" style="font-size: 0.65rem;">{{ att.get_status_display }}</span>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center text-muted py-3 small">
+            <i class="fa-regular fa-calendar-check fs-4 d-block mb-1 text-success"></i>
+            No daily attendance marked yet. Once your teacher marks attendance, each day's Present/Absent status will appear here!
+        </div>
+    {% endif %}
 </div>
 
 <!-- 1. Homework & Exam Results Row (Priority Daily Academics First) -->

@@ -177,10 +177,13 @@ def dashboard_router_view(request):
         if not student:
             return render(request, 'dashboard/student.html', {'student': None})
 
-        attendances = student.attendances.all()
+        attendances = student.attendances.all().order_by('-date')
         tot_att = attendances.count()
         pres_att = attendances.filter(status='P').count()
+        abs_att = attendances.filter(status='A').count()
+        late_leave_att = attendances.filter(status__in=['L', 'LE', 'H']).count()
         att_pct = round((pres_att / tot_att) * 100, 1) if tot_att > 0 else 100.0
+        recent_attendances = list(attendances[:14])
 
         # Comprehensive Fee Analytics
         from decimal import Decimal
@@ -212,6 +215,11 @@ def dashboard_router_view(request):
         return render(request, 'dashboard/student.html', {
             'student': student,
             'att_pct': att_pct,
+            'att_total': tot_att,
+            'att_present': pres_att,
+            'att_absent': abs_att,
+            'att_late_leave': late_leave_att,
+            'recent_attendances': recent_attendances,
             'fees': fees,
             'total_invoiced': total_invoiced,
             'total_paid': total_paid,

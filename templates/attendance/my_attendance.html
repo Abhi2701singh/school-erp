@@ -1,0 +1,413 @@
+{% extends 'base.html' %}
+
+{% block title %}My Attendance Calendar - {{ student.first_name }} {{ student.last_name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .att-hero-card {
+        background: linear-gradient(135deg, #064e3b 0%, #047857 50%, #0d9488 100%);
+        border-radius: 20px;
+        color: #ffffff;
+        padding: 1.5rem 1.75rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 12px 28px rgba(4, 120, 87, 0.22);
+    }
+    .att-hero-card::after {
+        content: "";
+        position: absolute;
+        top: -50px;
+        right: -50px;
+        width: 190px;
+        height: 190px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    /* Monthly 7-Column Calendar Grid */
+    .att-calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 6px;
+    }
+    .att-weekday-head {
+        text-align: center;
+        font-size: 0.74rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #64748b;
+        padding: 6px 2px;
+        background: #f8fafc;
+        border-radius: 8px;
+    }
+    .att-weekday-head.is-sun {
+        color: #dc2626;
+        background: #fef2f2;
+    }
+
+    .att-day-cell {
+        min-height: 68px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        padding: 6px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        text-align: center;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        position: relative;
+    }
+    .att-day-cell:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+    }
+    .att-day-cell.out-month {
+        opacity: 0.35;
+        background: #f8fafc;
+        pointer-events: none;
+    }
+    .att-day-cell.is-today {
+        box-shadow: 0 0 0 2.5px #4f46e5;
+    }
+    .att-day-num {
+        font-weight: 800;
+        font-size: 0.85rem;
+        line-height: 1;
+        color: #1e293b;
+        align-self: flex-start;
+    }
+    .att-day-cell.is-sunday:not(.status-P):not(.status-A):not(.status-L):not(.status-LE):not(.status-H) {
+        background: #fffafa;
+        border-color: #fee2e2;
+    }
+    .att-day-cell.is-sunday .att-day-num {
+        color: #dc2626;
+    }
+
+    /* Status Cell Themes */
+    .att-day-cell.status-P {
+        background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%);
+        border-color: #6ee7b7;
+    }
+    .att-day-cell.status-A {
+        background: linear-gradient(145deg, #fef2f2 0%, #fee2e2 100%);
+        border-color: #fca5a5;
+    }
+    .att-day-cell.status-L {
+        background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 100%);
+        border-color: #fcd34d;
+    }
+    .att-day-cell.status-LE {
+        background: linear-gradient(145deg, #eef2ff 0%, #e0e7ff 100%);
+        border-color: #a5b4fc;
+    }
+    .att-day-cell.status-H {
+        background: linear-gradient(145deg, #ecfeff 0%, #cffafe 100%);
+        border-color: #67e8f9;
+    }
+
+    .att-status-pill {
+        font-size: 0.68rem;
+        font-weight: 800;
+        padding: 3px 7px;
+        border-radius: 999px;
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        max-width: 100%;
+    }
+    .pill-P { background: #059669; color: #ffffff; }
+    .pill-A { background: #dc2626; color: #ffffff; }
+    .pill-L { background: #d97706; color: #ffffff; }
+    .pill-LE { background: #4f46e5; color: #ffffff; }
+    .pill-H { background: #0891b2; color: #ffffff; }
+    .pill-sun { background: transparent; color: #ef4444; font-size: 0.64rem; font-weight: 700; }
+    .pill-none { background: transparent; color: #cbd5e1; font-size: 0.72rem; }
+
+    @media (max-width: 576px) {
+        .att-hero-card {
+            padding: 1.15rem;
+            border-radius: 16px;
+        }
+        .att-calendar-grid {
+            gap: 4px;
+        }
+        .att-weekday-head {
+            font-size: 0.65rem;
+            padding: 4px 1px;
+        }
+        .att-day-cell {
+            min-height: 52px;
+            padding: 4px 3px;
+            border-radius: 9px;
+        }
+        .att-day-num {
+            font-size: 0.74rem;
+        }
+        .att-status-pill {
+            font-size: 0.6rem;
+            padding: 2px 5px;
+        }
+        .att-status-pill .status-full {
+            display: none;
+        }
+    }
+    @media (min-width: 577px) {
+        .att-status-pill .status-short {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Hero Banner -->
+    <div class="att-hero-card mb-4">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 position-relative" style="z-index: 2;">
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge bg-white text-success px-3 py-1 rounded-pill fw-bold">
+                        <i class="fa-solid fa-calendar-check me-1"></i> Day-Wise Attendance Tracker
+                    </span>
+                    <span class="badge bg-black bg-opacity-25 text-white px-3 py-1 rounded-pill">
+                        Overall: <strong>{{ overall_pct }}%</strong> ({{ overall_present }}/{{ overall_total }} Days)
+                    </span>
+                </div>
+                <h3 class="fw-bold m-0 text-white">{{ student.first_name }} {{ student.last_name }}</h3>
+                <p class="m-0 text-white-50 small mt-1">
+                    Class: <strong class="text-white">{{ student.current_class.name }} - {{ student.current_section.name }}</strong>
+                    | Roll No: <strong class="text-white">{{ student.roll_no|default:"-" }}</strong>
+                    | Adm No: <strong class="text-white">{{ student.admission_no }}</strong>
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                {% if linked_children|length > 1 %}
+                <form method="get" class="d-inline-block">
+                    <input type="hidden" name="month" value="{{ month }}">
+                    <input type="hidden" name="year" value="{{ year }}">
+                    <select name="student_id" class="form-select form-select-sm rounded-pill px-3 fw-semibold" onchange="this.form.submit()">
+                        {% for child in linked_children %}
+                            <option value="{{ child.id }}" {% if child.id == student.id %}selected{% endif %}>
+                                {{ child.first_name }} {{ child.last_name }} ({{ child.current_class.name }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </form>
+                {% endif %}
+                <a href="{% url 'dashboard' %}" class="btn btn-sm btn-light rounded-pill px-3 fw-semibold text-success">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to Home
+                </a>
+                <button onclick="window.print()" class="btn btn-sm btn-outline-light rounded-pill px-3 no-print">
+                    <i class="fa-solid fa-print me-1"></i> Print
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Month Selector Bar -->
+    <div class="card card-custom p-3 mb-4">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div class="d-flex align-items-center justify-content-between justify-content-md-start gap-2">
+                <a href="?{% if request.GET.student_id %}student_id={{ request.GET.student_id }}&{% endif %}month={{ prev_month }}&year={{ prev_year }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                    <i class="fa-solid fa-chevron-left me-1"></i> Prev
+                </a>
+                <h5 class="fw-bold m-0 px-2 text-dark">{{ month_name }} {{ year }}</h5>
+                <a href="?{% if request.GET.student_id %}student_id={{ request.GET.student_id }}&{% endif %}month={{ next_month }}&year={{ next_year }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                    Next <i class="fa-solid fa-chevron-right ms-1"></i>
+                </a>
+            </div>
+
+            <form method="get" class="d-flex flex-wrap align-items-center gap-2 no-print">
+                {% if request.GET.student_id %}
+                    <input type="hidden" name="student_id" value="{{ request.GET.student_id }}">
+                {% endif %}
+                <select name="month" class="form-select form-select-sm" style="width: auto; min-width: 125px;">
+                    {% for m_num, m_name in month_choices %}
+                        <option value="{{ m_num }}" {% if m_num == month %}selected{% endif %}>{{ m_name }}</option>
+                    {% endfor %}
+                </select>
+                <select name="year" class="form-select form-select-sm" style="width: auto; min-width: 90px;">
+                    {% for y in year_choices %}
+                        <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm btn-primary rounded-pill px-3">View</button>
+                <a href="{% url 'my_attendance' %}{% if request.GET.student_id %}?student_id={{ request.GET.student_id }}{% endif %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Today</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Monthly Summary KPI Strip -->
+    <div class="row g-2 g-sm-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card-modern">
+                <div class="stat-icon-modern stat-icon-green"><i class="fa-solid fa-check-double"></i></div>
+                <div style="min-width: 0;">
+                    <div class="stat-number text-success">{{ month_present }}</div>
+                    <div class="stat-label text-truncate">Present ({{ month_name|slice:":3" }})</div>
+                    <small class="text-muted">Out of {{ month_total }} marked</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card-modern">
+                <div class="stat-icon-modern stat-icon-rose"><i class="fa-solid fa-user-xmark"></i></div>
+                <div style="min-width: 0;">
+                    <div class="stat-number text-danger">{{ month_absent }}</div>
+                    <div class="stat-label text-truncate">Absent Days</div>
+                    <small class="text-muted">This Month</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card-modern">
+                <div class="stat-icon-modern stat-icon-amber"><i class="fa-solid fa-clock"></i></div>
+                <div style="min-width: 0;">
+                    <div class="stat-number text-warning">{{ month_late|add:month_leave|add:month_half }}</div>
+                    <div class="stat-label text-truncate">Late / Leave / Half</div>
+                    <small class="text-muted">L:{{ month_late }} LE:{{ month_leave }} H:{{ month_half }}</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card-modern">
+                <div class="stat-icon-modern stat-icon-blue"><i class="fa-solid fa-percent"></i></div>
+                <div style="min-width: 0;">
+                    <div class="stat-number {% if month_pct >= 75 %}text-primary{% else %}text-danger{% endif %}">{{ month_pct }}%</div>
+                    <div class="stat-label text-truncate">Monthly Rate</div>
+                    <small class="text-muted">Overall: {{ overall_pct }}%</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Monthly Calendar View -->
+    <div class="card card-custom p-3 p-sm-4 mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h5 class="fw-bold m-0"><i class="fa-solid fa-calendar-days text-primary me-2"></i> {{ month_name }} {{ year }} — Day-Wise Calendar</h5>
+            <span class="badge bg-light text-dark border">{{ month_total }} Marked Day{{ month_total|pluralize }}</span>
+        </div>
+
+        <div class="att-calendar-grid mb-2">
+            <div class="att-weekday-head is-sun">Sun</div>
+            <div class="att-weekday-head">Mon</div>
+            <div class="att-weekday-head">Tue</div>
+            <div class="att-weekday-head">Wed</div>
+            <div class="att-weekday-head">Thu</div>
+            <div class="att-weekday-head">Fri</div>
+            <div class="att-weekday-head">Sat</div>
+        </div>
+
+        <div class="att-calendar-grid">
+            {% for week in calendar_weeks %}
+                {% for cell in week %}
+                    <div class="att-day-cell {% if not cell.in_month %}out-month{% endif %} {% if cell.is_today %}is-today{% endif %} {% if cell.is_sunday %}is-sunday{% endif %} {% if cell.status %}status-{{ cell.status }}{% endif %}"
+                         title="{{ cell.date|date:'d M Y' }}{% if cell.status_label %} - {{ cell.status_label }}{% endif %}{% if cell.remarks %} ({{ cell.remarks }}){% endif %}">
+                        <span class="att-day-num">{{ cell.day_num }}</span>
+                        {% if cell.in_month %}
+                            {% if cell.status == 'P' %}
+                                <span class="att-status-pill pill-P">
+                                    <span class="status-full"><i class="fa-solid fa-check"></i> Present</span>
+                                    <span class="status-short">P</span>
+                                </span>
+                            {% elif cell.status == 'A' %}
+                                <span class="att-status-pill pill-A">
+                                    <span class="status-full"><i class="fa-solid fa-xmark"></i> Absent</span>
+                                    <span class="status-short">A</span>
+                                </span>
+                            {% elif cell.status == 'L' %}
+                                <span class="att-status-pill pill-L">
+                                    <span class="status-full"><i class="fa-solid fa-clock"></i> Late</span>
+                                    <span class="status-short">L</span>
+                                </span>
+                            {% elif cell.status == 'LE' %}
+                                <span class="att-status-pill pill-LE">
+                                    <span class="status-full">Leave</span>
+                                    <span class="status-short">LE</span>
+                                </span>
+                            {% elif cell.status == 'H' %}
+                                <span class="att-status-pill pill-H">
+                                    <span class="status-full">Half</span>
+                                    <span class="status-short">H</span>
+                                </span>
+                            {% elif cell.is_sunday %}
+                                <span class="pill-sun">Sun</span>
+                            {% else %}
+                                <span class="pill-none">—</span>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+
+        <!-- Color Legend -->
+        <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3 mt-3 pt-3 border-top small">
+            <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-success">P</span> Present</span>
+            <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-danger">A</span> Absent</span>
+            <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-warning text-dark">L</span> Late</span>
+            <span class="d-inline-flex align-items-center gap-1"><span class="badge" style="background:#4f46e5;">LE</span> Leave</span>
+            <span class="d-inline-flex align-items-center gap-1"><span class="badge bg-info text-dark">H</span> Half Day</span>
+            <span class="d-inline-flex align-items-center gap-1 text-muted"><span class="badge bg-light text-dark border">—</span> Not Marked / Holiday</span>
+        </div>
+    </div>
+
+    <!-- Detailed Day-Wise Log Table -->
+    <div class="card card-custom p-3 p-sm-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="fw-bold m-0"><i class="fa-solid fa-list-check text-success me-2"></i> Detailed Date-Wise Attendance Log ({{ month_name }} {{ year }})</h5>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Day</th>
+                        <th>Status</th>
+                        <th>Remarks / Reason</th>
+                        <th>Marked By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in month_records %}
+                    <tr>
+                        <td class="fw-bold text-nowrap">{{ rec.date|date:"d M Y" }}</td>
+                        <td class="text-muted text-nowrap">{{ rec.date|date:"l" }}</td>
+                        <td>
+                            {% if rec.status == 'P' %}
+                                <span class="badge bg-success"><i class="fa-solid fa-check me-1"></i> Present</span>
+                            {% elif rec.status == 'A' %}
+                                <span class="badge bg-danger"><i class="fa-solid fa-xmark me-1"></i> Absent</span>
+                            {% elif rec.status == 'L' %}
+                                <span class="badge bg-warning text-dark"><i class="fa-solid fa-clock me-1"></i> Late</span>
+                            {% elif rec.status == 'LE' %}
+                                <span class="badge" style="background:#4f46e5; color:#fff;"><i class="fa-solid fa-calendar-minus me-1"></i> Leave</span>
+                            {% else %}
+                                <span class="badge bg-info text-dark">{{ rec.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ rec.remarks|default:"—" }}</td>
+                        <td class="small text-muted">{% if rec.marked_by %}{{ rec.marked_by.get_full_name|default:rec.marked_by.username }}{% else %}School Office{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            <i class="fa-regular fa-calendar-xmark fs-3 d-block mb-2"></i>
+                            No attendance records marked for {{ month_name }} {{ year }}.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
