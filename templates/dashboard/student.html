@@ -16,67 +16,188 @@
     </div>
 </div>
 
-<!-- Stat Cards Row -->
-<div class="row g-3 g-md-4 mb-4">
-    <div class="col-12 col-sm-6 col-md-3">
+<!-- Stat Cards Row (Academics & Daily Essentials First, Fees Last) -->
+<div class="row g-2 g-sm-3 g-md-4 mb-4">
+    <!-- 1. Attendance Rate -->
+    <div class="col-6 col-lg-3">
         <div class="stat-card-modern">
             <div class="stat-icon-modern stat-icon-green">
                 <i class="fa-solid fa-clipboard-user"></i>
             </div>
-            <div class="flex-grow-1">
+            <div class="flex-grow-1" style="min-width: 0;">
                 <div class="stat-number">{{ att_pct }}%</div>
-                <div class="stat-label">Attendance Rate</div>
+                <div class="stat-label text-truncate">Attendance</div>
                 <span class="trend-badge trend-up"><i class="fa-solid fa-check"></i> Good</span>
             </div>
         </div>
     </div>
-    <div class="col-12 col-sm-6 col-md-3">
+
+    <!-- 2. Homework & Assignments -->
+    <div class="col-6 col-lg-3">
+        <a href="{% url 'homework_list' %}" class="text-decoration-none">
+            <div class="stat-card-modern">
+                <div class="stat-icon-modern stat-icon-blue">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                </div>
+                <div class="flex-grow-1" style="min-width: 0;">
+                    <div class="stat-number">{{ homeworks|length }}</div>
+                    <div class="stat-label text-truncate">Homework</div>
+                    <span class="trend-badge trend-up">Active</span>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- 3. Notices & Events -->
+    <div class="col-6 col-lg-3">
+        <a href="{% url 'notice_list' %}" class="text-decoration-none">
+            <div class="stat-card-modern">
+                <div class="stat-icon-modern stat-icon-amber">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+                <div class="flex-grow-1" style="min-width: 0;">
+                    <div class="stat-number">{{ notices|length }}</div>
+                    <div class="stat-label text-truncate">Events & Notices</div>
+                    <small class="text-muted text-truncate d-block">Updates</small>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- 4. Fee Balance Due (Last / Side) -->
+    <div class="col-6 col-lg-3">
         <a href="{% url 'my_fees' %}" class="text-decoration-none">
             <div class="stat-card-modern">
-                <div class="stat-icon-modern {% if total_due > 0 %}stat-icon-rose{% else %}stat-icon-green{% endif %}">
+                <div class="stat-icon-modern {% if total_due > 0 %}stat-icon-rose{% else %}stat-icon-teal{% endif %}">
                     <i class="fa-solid fa-file-invoice-dollar"></i>
                 </div>
-                <div class="flex-grow-1">
+                <div class="flex-grow-1" style="min-width: 0;">
                     <div class="stat-number {% if total_due > 0 %}text-danger{% else %}text-success{% endif %}">₹{{ total_due|floatformat:0 }}</div>
-                    <div class="stat-label">Net Balance Due</div>
+                    <div class="stat-label text-truncate">Fee Balance</div>
                     {% if total_due > 0 %}
-                        <span class="trend-badge trend-down">Pay / Submit Proof</span>
+                        <span class="trend-badge trend-down">Due</span>
                     {% else %}
-                        <span class="trend-badge trend-up">All Cleared</span>
+                        <span class="trend-badge trend-up">Cleared</span>
                     {% endif %}
                 </div>
             </div>
         </a>
     </div>
-    <div class="col-12 col-sm-6 col-md-3">
-        <a href="{% url 'my_fees' %}" class="text-decoration-none">
-            <div class="stat-card-modern">
-                <div class="stat-icon-modern stat-icon-amber">
-                    <i class="fa-solid fa-clock-rotate-left"></i>
-                </div>
-                <div class="flex-grow-1">
-                    <div class="stat-number text-warning">₹{{ total_under_review|floatformat:0 }}</div>
-                    <div class="stat-label">Under Verification</div>
-                    <small class="text-muted">Pending Claims</small>
-                </div>
+</div>
+
+<!-- 1. Homework & Exam Results Row (Priority Daily Academics First) -->
+<div class="row g-3 g-md-4 mb-4">
+    <div class="col-12 col-lg-6">
+        <div class="card card-custom p-3 p-sm-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold m-0"><i class="fa-solid fa-book-open text-primary me-2"></i> Homework & Assignments</h5>
+                <a href="{% url 'homework_list' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All</a>
             </div>
-        </a>
+            <ul class="list-group list-group-flush">
+                {% for hw in homeworks %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                        <div style="min-width: 0;">
+                            <div class="fw-semibold text-truncate">{{ hw.title }} <span class="badge bg-light text-dark border">{{ hw.subject.name }}</span></div>
+                            <small class="text-muted">
+                                <i class="fa-solid fa-chalkboard-user me-1 text-primary"></i> By: <strong>{{ hw.created_by.get_full_name|default:hw.created_by.username }}</strong>
+                            </small>
+                        </div>
+                        <span class="badge bg-danger-subtle text-danger border flex-shrink-0">Due: {{ hw.due_date|date:"d M" }}</span>
+                    </li>
+                {% empty %}
+                    <li class="list-group-item px-0 text-muted">No pending homework.</li>
+                {% endfor %}
+            </ul>
+        </div>
     </div>
-    <div class="col-12 col-sm-6 col-md-3">
-        <div class="stat-card-modern">
-            <div class="stat-icon-modern stat-icon-blue">
-                <i class="fa-solid fa-book-bookmark"></i>
-            </div>
-            <div class="flex-grow-1">
-                <div class="stat-number">{{ homeworks|length }}</div>
-                <div class="stat-label">Active Assignments</div>
-                <span class="trend-badge trend-up">This Week</span>
+    <div class="col-12 col-lg-6">
+        <div class="card card-custom p-3 p-sm-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="fa-solid fa-award text-warning me-2"></i> Recent Marks & Exam Results</h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Exam</th>
+                            <th>Subject</th>
+                            <th>Marks</th>
+                            <th>Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mark in marks %}
+                            <tr>
+                                <td>{{ mark.exam.name }}</td>
+                                <td>{{ mark.subject.name }}</td>
+                                <td class="fw-bold">{{ mark.total_marks_obtained }} / {{ mark.subject.max_marks }}</td>
+                                <td><span class="badge bg-info">{{ mark.grade }}</span></td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-muted text-center py-3">No exam results published yet.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Past Arrears Carried Forward Banner (If Unpaid Past Dues Exist) -->
+<!-- 2. Notices / Events & Study Materials Row -->
+<div class="row g-3 g-md-4 mb-4">
+    <div class="col-12 col-lg-6">
+        <div class="card card-custom p-3 p-sm-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold m-0"><i class="fa-solid fa-bullhorn text-warning me-2"></i> School Notices & Events</h5>
+                <a href="{% url 'notice_list' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All</a>
+            </div>
+            <div class="d-flex flex-column gap-3">
+                {% for notice in notices %}
+                    <div class="p-3 border rounded-3 bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
+                            <h6 class="fw-bold m-0 text-primary">{{ notice.title }}</h6>
+                            <span class="badge bg-secondary flex-shrink-0">{{ notice.get_target_role_display }}</span>
+                        </div>
+                        <p class="mb-2 text-secondary small">{{ notice.content|truncatechars:120 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted"><i class="fa-solid fa-calendar me-1"></i> {{ notice.created_at|date:"d M Y, h:i A" }}</small>
+                            {% if notice.attachment %}
+                                <a href="{{ notice.attachment.url }}" class="btn btn-sm btn-link p-0 text-decoration-none" target="_blank"><i class="fa-solid fa-paperclip me-1"></i> Attachment</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="text-muted text-center py-4">No announcements or events published for students.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-6">
+        <div class="card card-custom p-3 p-sm-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold m-0"><i class="fa-solid fa-file-pdf text-danger me-2"></i> Study Materials & Notes</h5>
+                <a href="{% url 'study_material_list' %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for sm in study_materials %}
+                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+                        <div style="min-width: 0;">
+                            <strong class="d-block text-truncate">{{ sm.title }}</strong>
+                            <div class="small text-muted">{{ sm.subject.name }}</div>
+                        </div>
+                        {% if sm.file %}
+                            <a href="{{ sm.file.url }}" class="btn btn-sm btn-outline-danger flex-shrink-0" target="_blank"><i class="fa-solid fa-download me-1"></i> Download</a>
+                        {% endif %}
+                    </li>
+                {% empty %}
+                    <li class="list-group-item px-0 text-muted text-center py-4">No study materials uploaded.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Past Arrears & Fee Section (Moved to Last / Bottom Section) -->
 {% if past_arrears > 0 %}
 <div class="alert alert-warning card-custom border-start border-4 border-danger p-3 mb-4 shadow-xs">
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
@@ -357,115 +478,6 @@
                     </tbody>
                 </table>
             </div>
-        </div>
-    </div>
-</div>
-
-<!-- Homework & Exam Results Row -->
-<div class="row g-4 mb-4">
-    <div class="col-12 col-lg-6">
-        <div class="card card-custom p-3 p-sm-4 h-100">
-            <h5 class="fw-bold mb-3"><i class="fa-solid fa-book-open text-primary me-2"></i> Homework & Assignments</h5>
-            <ul class="list-group list-group-flush">
-                {% for hw in homeworks %}
-                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
-                        <div>
-                            <div class="fw-semibold">{{ hw.title }} <span class="badge bg-light text-dark border">{{ hw.subject.name }}</span></div>
-                            <small class="text-muted">
-                                <i class="fa-solid fa-chalkboard-user me-1 text-primary"></i> By: <strong>{{ hw.created_by.get_full_name|default:hw.created_by.username }}</strong>
-                            </small>
-                        </div>
-                        <span class="badge bg-danger-subtle text-danger border">Due: {{ hw.due_date|date:"d M" }}</span>
-                    </li>
-                {% empty %}
-                    <li class="list-group-item px-0 text-muted">No pending homework.</li>
-                {% endfor %}
-            </ul>
-        </div>
-    </div>
-    <div class="col-12 col-lg-6">
-        <div class="card card-custom p-3 p-sm-4 h-100">
-            <h5 class="fw-bold mb-3"><i class="fa-solid fa-award text-warning me-2"></i> Recent Marks & Exam Results</h5>
-            <div class="table-responsive">
-                <table class="table table-sm align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Exam</th>
-                            <th>Subject</th>
-                            <th>Marks</th>
-                            <th>Grade</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for mark in marks %}
-                            <tr>
-                                <td>{{ mark.exam.name }}</td>
-                                <td>{{ mark.subject.name }}</td>
-                                <td class="fw-bold">{{ mark.total_marks_obtained }} / {{ mark.subject.max_marks }}</td>
-                                <td><span class="badge bg-info">{{ mark.grade }}</span></td>
-                            </tr>
-                        {% empty %}
-                            <tr>
-                                <td colspan="4" class="text-muted text-center py-3">No exam results published yet.</td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Notices & Study Materials Row -->
-<div class="row g-4 mb-4">
-    <div class="col-12 col-lg-6">
-        <div class="card card-custom p-3 p-sm-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold m-0"><i class="fa-solid fa-bullhorn text-warning me-2"></i> School Notices</h5>
-                <a href="{% url 'notice_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
-            </div>
-            <div class="d-flex flex-column gap-3">
-                {% for notice in notices %}
-                    <div class="p-3 border rounded-3 bg-light">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <h6 class="fw-bold m-0 text-primary">{{ notice.title }}</h6>
-                            <span class="badge bg-secondary">{{ notice.get_target_role_display }}</span>
-                        </div>
-                        <p class="mb-2 text-secondary small">{{ notice.content|truncatechars:120 }}</p>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <small class="text-muted"><i class="fa-solid fa-calendar me-1"></i> {{ notice.created_at|date:"d M Y, h:i A" }}</small>
-                            {% if notice.attachment %}
-                                <a href="{{ notice.attachment.url }}" class="btn btn-sm btn-link p-0 text-decoration-none" target="_blank"><i class="fa-solid fa-paperclip me-1"></i> Attachment</a>
-                            {% endif %}
-                        </div>
-                    </div>
-                {% empty %}
-                    <div class="text-muted text-center py-4">No announcements published for students.</div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-lg-6">
-        <div class="card card-custom p-3 p-sm-4 h-100">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="fw-bold m-0"><i class="fa-solid fa-file-pdf text-danger me-2"></i> Study Materials & Notes</h5>
-                <a href="{% url 'study_material_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
-            </div>
-            <ul class="list-group list-group-flush">
-                {% for sm in study_materials %}
-                    <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
-                        <div>
-                            <strong>{{ sm.title }}</strong>
-                            <div class="small text-muted">{{ sm.subject.name }}</div>
-                        </div>
-                        {% if sm.file %}
-                            <a href="{{ sm.file.url }}" class="btn btn-sm btn-outline-danger" target="_blank"><i class="fa-solid fa-download me-1"></i> Download</a>
-                        {% endif %}
-                    </li>
-                {% empty %}
-                    <li class="list-group-item px-0 text-muted text-center py-4">No study materials uploaded.</li>
-                {% endfor %}
-            </ul>
         </div>
     </div>
 </div>

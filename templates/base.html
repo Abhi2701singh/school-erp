@@ -12,7 +12,7 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Custom Responsive Styles -->
-    <link href="{% static 'css/custom.css' %}?v=20261216" rel="stylesheet">
+    <link href="{% static 'css/custom.css' %}?v=20261227" rel="stylesheet">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- Flatpickr Datepicker -->
@@ -118,19 +118,19 @@
             {% endif %}
 
             {% if user.role == 'STUDENT' or user.role == 'PARENT' or user.is_student_user or user.is_parent_user or not user.is_school_admin and not user.is_teacher_user and not user.is_super_admin %}
-                <div class="nav-section-title">Student Fees & Payments</div>
+                <div class="nav-section-title">Student Portal</div>
+                <li><a href="{% url 'homework_list' %}" class="{% if request.resolver_match.url_name == 'homework_list' %}active{% endif %}"><i class="fa-solid fa-book-bookmark"></i> Homework & Tasks</a></li>
+                <li><a href="{% url 'timetable' %}" class="{% if request.resolver_match.url_name == 'timetable' %}active{% endif %}"><i class="fa-solid fa-clock"></i> Class Timetable</a></li>
+                <li><a href="{% url 'study_material_list' %}" class="{% if request.resolver_match.url_name == 'study_material_list' %}active{% endif %}"><i class="fa-solid fa-file-pdf"></i> Study Materials</a></li>
+                <li><a href="{% url 'notice_list' %}" class="{% if request.resolver_match.url_name == 'notice_list' %}active{% endif %}"><i class="fa-solid fa-bullhorn"></i> Notices & Events</a></li>
+
+                <div class="nav-section-title">Fees & Receipts</div>
                 <li>
                     <a href="{% url 'my_fees' %}" class="{% if 'fees' in request.resolver_match.app_names or request.resolver_match.url_name == 'my_fees' or request.resolver_match.url_name == 'submit_payment_claim' or request.resolver_match.url_name == 'fee_challan' or request.resolver_match.url_name == 'claim_acknowledgement' or request.resolver_match.url_name == 'fee_receipt' %}active{% endif %}" style="font-weight: 600;">
                         <i class="fa-solid fa-wallet text-warning"></i> My Fees & Receipts
                         <span class="badge bg-primary ms-auto" style="font-size: 0.65rem;">Pay Online</span>
                     </a>
                 </li>
-
-                <div class="nav-section-title">Student Portal</div>
-                <li><a href="{% url 'homework_list' %}" class="{% if request.resolver_match.url_name == 'homework_list' %}active{% endif %}"><i class="fa-solid fa-book-bookmark"></i> Homework & Tasks</a></li>
-                <li><a href="{% url 'study_material_list' %}" class="{% if request.resolver_match.url_name == 'study_material_list' %}active{% endif %}"><i class="fa-solid fa-file-pdf"></i> Study Materials</a></li>
-                <li><a href="{% url 'timetable' %}" class="{% if request.resolver_match.url_name == 'timetable' %}active{% endif %}"><i class="fa-solid fa-clock"></i> Timetable</a></li>
-                <li><a href="{% url 'notice_list' %}" class="{% if request.resolver_match.url_name == 'notice_list' %}active{% endif %}"><i class="fa-solid fa-bullhorn"></i> Notices</a></li>
             {% endif %}
 
             <div class="nav-section-title">Mobile App & Settings</div>
@@ -203,9 +203,9 @@
             <!-- Right Profile & Actions -->
             <div class="d-flex align-items-center gap-1 gap-sm-2 gap-md-3 flex-shrink-0 ms-auto">
                 {% if user.role == 'STUDENT' or user.role == 'PARENT' or user.is_student_user or user.is_parent_user %}
-                    <a href="{% url 'my_fees' %}" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 rounded-pill px-2 px-sm-3 py-1 shadow-xs fw-semibold flex-shrink-0" style="font-size: 0.82rem;" title="My Fees & Online Payment">
+                    <a href="{% url 'my_fees' %}" class="btn btn-sm btn-outline-primary d-none d-lg-inline-flex align-items-center gap-1 rounded-pill px-3 py-1 shadow-xs fw-semibold flex-shrink-0" style="font-size: 0.82rem;" title="My Fees & Online Payment">
                         <i class="fa-solid fa-wallet text-warning"></i>
-                        <span class="d-none d-sm-inline">My Fees</span>
+                        <span>My Fees</span>
                     </a>
                 {% endif %}
 
@@ -283,6 +283,83 @@
         </main>
     </div>
 
+    <!-- Mobile & Tablet Fixed Bottom Navigation Box (< 992px) -->
+    <nav id="mobile-bottom-nav" class="d-lg-none no-print" aria-label="Mobile quick navigation">
+        {% if user.is_super_admin and not request.session.active_school_id %}
+            <a href="{% url 'dashboard' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'dashboard_alias' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </a>
+            <a href="{% url 'school_list' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'school_list' %}active{% endif %}">
+                <i class="fa-solid fa-school"></i>
+                <span>Schools</span>
+            </a>
+            <a href="{% url 'school_create' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'school_create' %}active{% endif %}">
+                <i class="fa-solid fa-square-plus"></i>
+                <span>Add</span>
+            </a>
+            <a href="{% url 'download_app' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'download_app' %}active{% endif %}">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+                <span>App</span>
+            </a>
+        {% elif user.is_school_admin or user.role == 'ACCOUNTANT' or user.is_super_admin and request.session.active_school_id %}
+            <a href="{% url 'dashboard' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'dashboard_alias' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </a>
+            <a href="{% url 'student_list' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'student_list' or request.resolver_match.url_name == 'student_admission' %}active{% endif %}">
+                <i class="fa-solid fa-user-graduate"></i>
+                <span>Students</span>
+            </a>
+            <a href="{% url 'mark_attendance' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'mark_attendance' %}active{% endif %}">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Attend.</span>
+            </a>
+            <a href="{% url 'fee_verifications' %}" class="mobile-nav-item {% if 'fees' in request.resolver_match.app_names or request.resolver_match.url_name == 'fee_verifications' or request.resolver_match.url_name == 'fee_structure' %}active{% endif %}">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Fees</span>
+            </a>
+        {% elif user.is_teacher_user or user.role == 'TEACHER' %}
+            <a href="{% url 'dashboard' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'dashboard_alias' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </a>
+            <a href="{% url 'mark_attendance' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'mark_attendance' %}active{% endif %}">
+                <i class="fa-solid fa-clipboard-user"></i>
+                <span>Attend.</span>
+            </a>
+            <a href="{% url 'homework_list' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'homework_list' %}active{% endif %}">
+                <i class="fa-solid fa-book-bookmark"></i>
+                <span>Homework</span>
+            </a>
+            <a href="{% url 'notice_list' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'notice_list' %}active{% endif %}">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span>Events</span>
+            </a>
+        {% else %}
+            <a href="{% url 'dashboard' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'dashboard_alias' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i>
+                <span>Home</span>
+            </a>
+            <a href="{% url 'homework_list' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'homework_list' %}active{% endif %}">
+                <i class="fa-solid fa-book-bookmark"></i>
+                <span>Homework</span>
+            </a>
+            <a href="{% url 'notice_list' %}" class="mobile-nav-item {% if request.resolver_match.url_name == 'notice_list' %}active{% endif %}">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span>Events</span>
+            </a>
+            <a href="{% url 'my_fees' %}" class="mobile-nav-item {% if 'fees' in request.resolver_match.app_names or request.resolver_match.url_name == 'my_fees' or request.resolver_match.url_name == 'submit_payment_claim' or request.resolver_match.url_name == 'fee_challan' or request.resolver_match.url_name == 'claim_acknowledgement' or request.resolver_match.url_name == 'fee_receipt' %}active{% endif %}">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Fees</span>
+            </a>
+        {% endif %}
+        <button type="button" id="mobileBottomMenuBtn" class="mobile-nav-item" aria-label="Open full menu">
+            <i class="fa-solid fa-bars"></i>
+            <span>Menu</span>
+        </button>
+    </nav>
+
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     
@@ -291,6 +368,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             const sidebar = document.getElementById('sidebar');
             const toggleBtn = document.getElementById('sidebarToggle');
+            const bottomMenuBtn = document.getElementById('mobileBottomMenuBtn');
             const closeBtn = document.getElementById('sidebarClose');
             const backdrop = document.getElementById('sidebarBackdrop');
 
@@ -311,6 +389,7 @@
             }
 
             if (toggleBtn) toggleBtn.addEventListener('click', openSidebar);
+            if (bottomMenuBtn) bottomMenuBtn.addEventListener('click', openSidebar);
             if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
             if (backdrop) backdrop.addEventListener('click', closeSidebar);
 
